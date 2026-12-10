@@ -20,7 +20,10 @@
 <body>
     @php
         $appointment = $ticket->appointment;
-        $clinicName = config('app.name', 'Arummy Fisioterapi');
+        $rawClinicName = (string) config('app.name', 'Arummy Fisioterapi');
+        $clinicName = ($rawClinicName === '' || strcasecmp($rawClinicName, 'laravel') === 0)
+            ? 'Arummy Fisioterapi'
+            : $rawClinicName;
 
         $statusBadgeMap = [
             'pending' => 'background-color: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;',

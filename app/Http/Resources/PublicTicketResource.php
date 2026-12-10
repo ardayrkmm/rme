@@ -19,11 +19,16 @@ class PublicTicketResource extends JsonResource
         $appointment = $this->appointment;
         $status = $appointment?->status ?? 'pending';
 
+        $rawClinicName = (string) config('app.name', 'Arummy Fisioterapi');
+        $clinicName = ($rawClinicName === '' || strcasecmp($rawClinicName, 'laravel') === 0)
+            ? 'Arummy Fisioterapi'
+            : $rawClinicName;
+
         return [
             'booking_code' => $this->booking_code,
             'token' => $this->token,
             'checked_in_at' => $this->checked_in_at?->toIso8601String(),
-            'clinic_name' => config('app.name', 'Arummy Fisioterapi'),
+            'clinic_name' => $clinicName,
             'patient_name' => $appointment?->patient?->name ?? '-',
             'service_name' => $appointment?->serviceMaster?->name ?? '-',
             'service_duration' => $appointment?->serviceMaster?->duration,
