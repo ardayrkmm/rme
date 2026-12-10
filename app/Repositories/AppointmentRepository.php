@@ -14,15 +14,19 @@ class AppointmentRepository extends BaseRepository implements AppointmentReposit
 
     public function getPaginated(array $filters = [], int $perPage = 15)
     {
-        $query = $this->model->newQuery()->with(['patient', 'physiotherapist', 'serviceMaster']);
+        $query = $this->model->newQuery()->with(['patient', 'physiotherapist', 'serviceMaster', 'ticket']);
 
-        // Filter berdasarkan pencarian nama pasien atau fisioterapis
+        // Filter berdasarkan pencarian nama pasien, fisioterapis, atau kode booking tiket
         if (isset($filters['search']) && !empty($filters['search'])) {
             $search = $filters['search'];
-            $query->whereHas('patient', function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
-            })->orWhereHas('physiotherapist', function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%');
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('patient', function ($q2) use ($search) {
+                    $q2->where('name', 'like', '%' . $search . '%');
+                })->orWhereHas('physiotherapist', function ($q2) use ($search) {
+                    $q2->where('name', 'like', '%' . $search . '%');
+                })->orWhereHas('ticket', function ($q2) use ($search) {
+                    $q2->where('booking_code', 'like', '%' . $search . '%');
+                });
             });
         }
 
@@ -55,7 +59,7 @@ class AppointmentRepository extends BaseRepository implements AppointmentReposit
 
     public function getHistoryPaginated(array $filters = [], int $perPage = 15)
     {
-        $query = $this->model->newQuery()->with(['patient', 'physiotherapist']);
+        $query = $this->model->newQuery()->with(['patient', 'physiotherapist', 'serviceMaster', 'ticket']);
 
         $query->whereIn('status', ['completed', 'cancelled']);
 
@@ -66,6 +70,8 @@ class AppointmentRepository extends BaseRepository implements AppointmentReposit
                     $q2->where('name', 'like', '%' . $search . '%');
                 })->orWhereHas('physiotherapist', function ($q2) use ($search) {
                     $q2->where('name', 'like', '%' . $search . '%');
+                })->orWhereHas('ticket', function ($q2) use ($search) {
+                    $q2->where('booking_code', 'like', '%' . $search . '%');
                 });
             });
         }

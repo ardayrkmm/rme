@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\PatientAuthController;
+use App\Http\Controllers\Api\V1\PatientDeviceTokenController;
+use App\Http\Controllers\Api\V1\PatientPortalController;
 
 Route::prefix('v1')->group(function () {
     
@@ -26,8 +29,28 @@ Route::prefix('v1')->group(function () {
         Route::post('reset-password', [AuthController::class, 'resetPassword']);
     });
 
-    // Auth Routes - Protected
-    Route::middleware('auth:sanctum')->group(function () {
+    // Patient Auth Routes - Public (tanpa akun User, rate limit per IP + lockout per RM)
+    Route::post('patient-auth/login', [PatientAuthController::class, 'login'])
+        ->middleware('throttle:patient-login');
+
+    // Patient Portal Routes - Protected (token khusus model Patient + ability patient:read)
+    Route::middleware(['auth:sanctum', 'patient.token', 'idempotent'])->group(function () {
+        Route::post('patient-auth/logout', [PatientAuthController::class, 'logout']);
+
+        Route::prefix('my')->group(function () {
+            Route::get('/appointments', [PatientPortalController::class, 'index']);
+            Route::get('/appointments/{id}', [PatientPortalController::class, 'show']);
+            Route::get('/appointments/{id}/ticket', [PatientPortalController::class, 'ticket']);
+
+            Route::get('/device-tokens', [PatientDeviceTokenController::class, 'index']);
+            Route::post('/device-tokens', [PatientDeviceTokenController::class, 'store']);
+            Route::delete('/device-tokens', [PatientDeviceTokenController::class, 'destroy']);
+            Route::delete('/device-tokens/{id}', [PatientDeviceTokenController::class, 'destroy']);
+        });
+    });
+
+    // Auth Routes - Protected (khusus token User/Staf, menolak token Patient)
+    Route::middleware(['auth:sanctum', 'user.token', 'idempotent'])->group(function () {
         Route::prefix('auth')->group(function () {
             Route::get('profile', [AuthController::class, 'profile']);
             Route::post('change-password', [AuthController::class, 'changePassword']);
@@ -94,6 +117,11 @@ Route::prefix('v1')->group(function () {
             
             // Histori Rekam Medis Pasien
             Route::get('/{patientId}/medical-records', [\App\Http\Controllers\Api\V1\MedicalRecordController::class, 'history']);
+
+            // Token Perangkat Pasien (staf berhak)
+            Route::get('/{id}/tokens', [\App\Http\Controllers\Api\V1\PatientController::class, 'tokens']);
+            Route::delete('/{id}/tokens', [\App\Http\Controllers\Api\V1\PatientController::class, 'revokeTokens']);
+            Route::delete('/{id}/tokens/{tokenId}', [\App\Http\Controllers\Api\V1\PatientController::class, 'revokeTokens']);
         });
 
         // Patient Categories & Genders
@@ -119,11 +147,26 @@ Route::prefix('v1')->group(function () {
             Route::get('/', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'index']);
             Route::get('/history', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'history']);
             Route::post('/', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'store']);
+            Route::get('/{id}/ticket', [\App\Http\Controllers\Api\V1\TicketController::class, 'showByAppointment']);
             Route::get('/{id}', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'show']);
             Route::put('/{id}', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'update']);
             Route::post('/{id}/reschedule', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'reschedule']);
             Route::post('/{id}/cancel', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'cancel']);
             Route::delete('/{id}', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'destroy']);
+        });
+
+        // E-Tiket (Staf / Admin / Fisioterapis / Owner)
+        Route::prefix('tickets')->group(function () {
+            Route::get('/summary', [\App\Http\Controllers\Api\V1\TicketController::class, 'summary']);
+            Route::post('/lookup', [\App\Http\Controllers\Api\V1\TicketController::class, 'lookup']);
+            Route::post('/{codeOrId}/checkin', [\App\Http\Controllers\Api\V1\TicketController::class, 'checkIn']);
+        });
+
+        // Pengaturan Jam Layanan Klinik (Senin-Minggu)
+        Route::prefix('clinic-schedules')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Api\V1\ClinicScheduleController::class, 'index']);
+            Route::get('/slots', [\App\Http\Controllers\Api\V1\ClinicScheduleController::class, 'slots']);
+            Route::put('/', [\App\Http\Controllers\Api\V1\ClinicScheduleController::class, 'update']);
         });
 
         // Therapy Sessions
@@ -185,5 +228,11 @@ Route::prefix('v1')->group(function () {
     Route::get('/public/payments/{id}/invoice', [\App\Http\Controllers\Api\V1\PaymentController::class, 'publicDownloadPdf'])
         ->name('payment.invoice.download')
         ->middleware('signed');
+
+    // Public E-Tiket Routes (akses lewat token acak, tanpa login)
+    Route::get('/public/tickets/{token}', [\App\Http\Controllers\Api\V1\PublicTicketController::class, 'show'])
+        ->middleware('throttle:30,1');
+    Route::get('/public/tickets/{token}/pdf', [\App\Http\Controllers\Api\V1\PublicTicketController::class, 'pdf'])
+        ->middleware('throttle:10,1');
 
 });

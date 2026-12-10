@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Interfaces\PatientServiceInterface;
 use App\Interfaces\PatientRepositoryInterface;
+use App\Models\Patient;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Exception;
 
 class PatientService implements PatientServiceInterface
@@ -64,9 +66,11 @@ class PatientService implements PatientServiceInterface
 
     public function createPatient(array $data)
     {
-        $data['medical_record_number'] = $this->generateMedicalRecordNumber();
+        return DB::transaction(function () use ($data) {
+            $data['medical_record_number'] = $this->generateMedicalRecordNumber();
 
-        return $this->patientRepository->create($data);
+            return $this->patientRepository->create($data);
+        });
     }
 
     public function updatePatient(string $id, array $data)
@@ -95,11 +99,15 @@ class PatientService implements PatientServiceInterface
         $today = Carbon::today();
         $datePrefix = 'RM-' . $today->format('Ymd') . '-';
 
-        $latestPatient = $this->patientRepository->getLatestPatientToday();
+        $latestCode = Patient::withTrashed()
+            ->where('medical_record_number', 'like', $datePrefix . '%')
+            ->lockForUpdate()
+            ->orderByDesc('medical_record_number')
+            ->value('medical_record_number');
 
-        if ($latestPatient && strpos($latestPatient->medical_record_number, $datePrefix) === 0) {
+        if ($latestCode && strpos($latestCode, $datePrefix) === 0) {
             // Ambil 4 digit terakhir dan increment
-            $lastSequence = (int) substr($latestPatient->medical_record_number, -4);
+            $lastSequence = (int) substr($latestCode, -4);
             $newSequence = $lastSequence + 1;
         } else {
             $newSequence = 1;

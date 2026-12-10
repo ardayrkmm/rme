@@ -11,10 +11,23 @@ class StorePaymentRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $status = $this->input('status');
+        if ($status === 'Menunggu') {
+            $this->merge(['status' => 'Pending']);
+        }
+
+        if (! $this->has('details') && $this->has('payment_details')) {
+            $this->merge(['details' => $this->input('payment_details')]);
+        }
+    }
+
     public function rules(): array
     {
         return [
-            'therapy_session_id' => 'required|exists:therapy_sessions,id',
+            'appointment_id' => 'nullable|exists:appointments,id',
+            'therapy_session_id' => 'nullable|exists:therapy_sessions,id',
             'patient_id' => 'required|exists:patients,id',
             'physiotherapist_id' => 'required|exists:physiotherapists,id',
             'payment_date' => 'required|date',

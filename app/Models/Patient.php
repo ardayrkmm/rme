@@ -2,14 +2,33 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Laravel\Sanctum\HasApiTokens;
 
 class Patient extends Model
 {
-    use HasUuids, HasFactory, SoftDeletes, \App\Traits\LogsActivity;
+    use HasApiTokens, HasUuids, HasFactory, SoftDeletes, \App\Traits\LogsActivity;
+
+    protected static function booted(): void
+    {
+        static::updated(function (Patient $patient) {
+            $originalBirthDate = $patient->getOriginal('birth_date');
+            $oldDate = $originalBirthDate instanceof DateTimeInterface
+                ? $originalBirthDate->format('Y-m-d')
+                : ($originalBirthDate ? Carbon::parse($originalBirthDate)->format('Y-m-d') : null);
+            $newDate = $patient->birth_date?->format('Y-m-d');
+
+            if ($oldDate !== $newDate || $patient->wasChanged('medical_record_number')) {
+                $patient->deviceTokens()->delete();
+                $patient->tokens()->delete();
+            }
+        });
+    }
 
     protected $fillable = [
         'medical_record_number',
@@ -52,5 +71,10 @@ class Patient extends Model
     public function gender()
     {
         return $this->belongsTo(Gender::class, 'gender_id');
+    }
+
+    public function deviceTokens()
+    {
+        return $this->hasMany(PatientDeviceToken::class);
     }
 }

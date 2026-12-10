@@ -56,7 +56,7 @@ class AppointmentController extends Controller
     {
         try {
             $appointment = $this->appointmentService->createAppointment($request->validated());
-            $appointment->load(['patient', 'physiotherapist']);
+            $appointment->load(['patient', 'physiotherapist', 'serviceMaster', 'ticket']);
             return $this->successResponse(new AppointmentResource($appointment), 'Janji Terapi berhasil dibuat', 201);
         } catch (Exception $e) {
             return $this->errorResponse('Gagal membuat temu janji: ' . $e->getMessage(), $e->getCode() ?: 500);
@@ -100,7 +100,7 @@ class AppointmentController extends Controller
 
         try {
             $appointment = $this->appointmentService->updateAppointment($id, $request->validated());
-            $appointment->load(['patient', 'physiotherapist']);
+            $appointment->load(['patient', 'physiotherapist', 'serviceMaster', 'ticket']);
             return $this->successResponse(new AppointmentResource($appointment), 'Janji Terapi berhasil diupdate');
         } catch (Exception $e) {
             return $this->errorResponse($e->getMessage(), $e->getCode() ?: 500);
@@ -111,7 +111,7 @@ class AppointmentController extends Controller
     {
         try {
             $appointment = $this->appointmentService->rescheduleAppointment($id, $request->validated());
-            $appointment->load(['patient', 'physiotherapist']);
+            $appointment->load(['patient', 'physiotherapist', 'serviceMaster', 'ticket']);
             return $this->successResponse(new AppointmentResource($appointment), 'Janji Terapi berhasil dijadwalkan ulang');
         } catch (Exception $e) {
             return $this->errorResponse($e->getMessage(), $e->getCode() ?: 500);
@@ -122,7 +122,7 @@ class AppointmentController extends Controller
     {
         try {
             $appointment = $this->appointmentService->cancelAppointment($id, $request->validated());
-            $appointment->load(['patient', 'physiotherapist']);
+            $appointment->load(['patient', 'physiotherapist', 'serviceMaster', 'ticket']);
             return $this->successResponse(new AppointmentResource($appointment), 'Janji Terapi berhasil dibatalkan');
         } catch (Exception $e) {
             return $this->errorResponse($e->getMessage(), $e->getCode() ?: 500);

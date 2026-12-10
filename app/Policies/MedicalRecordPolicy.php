@@ -13,8 +13,9 @@ class MedicalRecordPolicy
     public function viewAny(User $user): bool
     {
         return in_array($user->role, [
-            RoleEnum::ADMIN, 
-            RoleEnum::FISIOTERAPIS
+            RoleEnum::ADMIN,
+            RoleEnum::OWNER,
+            RoleEnum::FISIOTERAPIS,
         ]);
     }
 
@@ -24,8 +25,9 @@ class MedicalRecordPolicy
     public function view(User $user): bool
     {
         return in_array($user->role, [
-            RoleEnum::ADMIN, 
-            RoleEnum::FISIOTERAPIS
+            RoleEnum::ADMIN,
+            RoleEnum::OWNER,
+            RoleEnum::FISIOTERAPIS,
         ]);
     }
 
@@ -35,8 +37,9 @@ class MedicalRecordPolicy
     public function manage(User $user): bool
     {
         return in_array($user->role, [
-            RoleEnum::ADMIN, 
-            RoleEnum::FISIOTERAPIS
+            RoleEnum::ADMIN,
+            RoleEnum::OWNER,
+            RoleEnum::FISIOTERAPIS,
         ]);
     }
 

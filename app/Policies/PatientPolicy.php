@@ -14,6 +14,7 @@ class PatientPolicy
     {
         return in_array($user->role, [
             RoleEnum::ADMIN, 
+            RoleEnum::OWNER,
             RoleEnum::FISIOTERAPIS,
             RoleEnum::STAFF
         ]);
@@ -26,6 +27,7 @@ class PatientPolicy
     {
         return in_array($user->role, [
             RoleEnum::ADMIN, 
+            RoleEnum::OWNER,
             RoleEnum::FISIOTERAPIS,
             RoleEnum::STAFF
         ]);

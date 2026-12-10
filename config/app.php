@@ -57,6 +57,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'etiket_frontend_url' => env('ETIKET_FRONTEND_URL', 'http://localhost:5174'),
+
     'asset_url' => env('ASSET_URL'),
 
     /*

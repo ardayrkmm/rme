@@ -21,10 +21,14 @@ class Appointment extends Model
         'complaint',
         'status',
         'notes',
+        'reminder_h1_sent_at',
+        'reminder_2h_sent_at',
     ];
 
     protected $casts = [
         'appointment_date' => 'date',
+        'reminder_h1_sent_at' => 'datetime',
+        'reminder_2h_sent_at' => 'datetime',
     ];
 
     public function patient()
@@ -40,5 +44,10 @@ class Appointment extends Model
     public function serviceMaster()
     {
         return $this->belongsTo(ServiceMaster::class);
+    }
+
+    public function ticket()
+    {
+        return $this->hasOne(Ticket::class);
     }
 }

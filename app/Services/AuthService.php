@@ -6,7 +6,6 @@ use App\Interfaces\AuthServiceInterface;
 use App\Interfaces\UserRepositoryInterface;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Exception;
@@ -110,9 +109,6 @@ class AuthService implements AuthServiceInterface
                 'created_at' => Carbon::now()
             ]
         );
-
-        // Simulasi pengiriman email
-        Log::info("Reset Password Token untuk {$email}: {$token}");
 
         return true;
     }

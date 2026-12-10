@@ -31,15 +31,14 @@ class PaymentService implements PaymentServiceInterface
     {
         DB::beginTransaction();
         try {
-            // Further business logic validation could go here
-            $payment = $this->paymentRepository->create($data);
-            
-            // Optionally, update TherapySession status to 'Selesai' if it was pending
-            $therapySession = \App\Models\TherapySession::find($payment->therapy_session_id);
-            if ($therapySession && $payment->status === 'Lunas') {
-                // If there's a status field to update in therapy_sessions
-                // $therapySession->update(['status' => 'Completed']);
+            if (empty($data['therapy_session_id']) && ! empty($data['appointment_id'])) {
+                $existingSession = \App\Models\TherapySession::where('appointment_id', $data['appointment_id'])->first();
+                if ($existingSession) {
+                    $data['therapy_session_id'] = $existingSession->id;
+                }
             }
+
+            $payment = $this->paymentRepository->create($data);
 
             DB::commit();
             return $payment;
