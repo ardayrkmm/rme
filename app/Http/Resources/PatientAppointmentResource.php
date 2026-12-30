@@ -28,6 +28,7 @@ class PatientAppointmentResource extends JsonResource
                 ? substr((string) $this->appointment_time, 0, 5)
                 : null,
             'appointment_time_range' => $ticketService->formatTimeRange($this->resource),
+            'bed_number' => $this->bed_number,
             'status' => $status,
             'status_label' => $ticketService->getStatusLabel($status),
             'physiotherapist' => $this->whenLoaded('physiotherapist', function () {

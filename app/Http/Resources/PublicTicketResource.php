@@ -43,6 +43,7 @@ class PublicTicketResource extends JsonResource
             'appointment_time_range' => $appointment
                 ? $ticketService->formatTimeRange($appointment)
                 : '-',
+            'bed_number' => $appointment?->bed_number,
             'status' => $status,
             'status_label' => $ticketService->getStatusLabel($status),
             'public_url' => $ticketService->buildPublicTicketUrl($this->resource),

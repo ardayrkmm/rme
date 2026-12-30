@@ -43,6 +43,7 @@ class AppointmentResource extends JsonResource
             }),
             'appointment_date' => $this->appointment_date ? $this->appointment_date->format('Y-m-d') : null,
             'appointment_time' => $this->appointment_time,
+            'bed_number' => $this->bed_number,
             'complaint' => $this->complaint,
             'status' => $this->status,
             'notes' => $this->notes,

@@ -36,6 +36,7 @@ class StoreAppointmentRequest extends FormRequest
             'service_master_id' => 'required|exists:service_masters,id',
             'appointment_date' => 'required|date|after_or_equal:'.$minDate,
             'appointment_time' => 'required|date_format:H:i',
+            'bed_number' => 'nullable|string|max:50',
             'complaint' => 'nullable|string',
             'notes' => 'nullable|string',
         ];

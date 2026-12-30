@@ -19,6 +19,7 @@ class UpdateAppointmentRequest extends FormRequest
             'service_master_id' => 'required|exists:service_masters,id',
             'appointment_date' => 'required|date',
             'appointment_time' => 'required|date_format:H:i',
+            'bed_number' => 'nullable|string|max:50',
             'complaint' => 'nullable|string',
             'status' => 'required|in:pending,confirmed,telah_tiba,completed,cancelled,rescheduled',
             'notes' => 'nullable|string',

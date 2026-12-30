@@ -169,6 +169,13 @@ Route::prefix('v1')->group(function () {
             Route::put('/', [\App\Http\Controllers\Api\V1\ClinicScheduleController::class, 'update']);
         });
 
+        // Rooms / Ruang Terapi
+        Route::prefix('rooms')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Api\V1\RoomController::class, 'index']);
+            Route::post('/', [\App\Http\Controllers\Api\V1\RoomController::class, 'store']);
+            Route::delete('/{id}', [\App\Http\Controllers\Api\V1\RoomController::class, 'destroy']);
+        });
+
         // Therapy Sessions
         Route::prefix('therapy-sessions')->group(function () {
             Route::get('/schedule/weekly', [\App\Http\Controllers\Api\V1\TherapySessionController::class, 'getWeeklySchedule']);

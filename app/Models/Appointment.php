@@ -18,6 +18,7 @@ class Appointment extends Model
         'service_master_id',
         'appointment_date',
         'appointment_time',
+        'bed_number',
         'complaint',
         'status',
         'notes',
